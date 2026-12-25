@@ -1,0 +1,4 @@
+format foundation.lock/v1
+root math 0.1.0
+target linux
+foreign c math-native 0.1.0 path native abi c/v1 sha256:cbbf829c187706538e625c7e355116286d2cbbb78433a14cfa873768f82843de

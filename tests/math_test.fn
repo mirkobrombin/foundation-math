@@ -1,0 +1,144 @@
+package math
+
+import std.format
+import std.fs
+import std.parse
+import std.text
+
+// Takes the text before the next sign off and leaves what follows it.
+fn cut(&rest String, sign String) String {
+    const at = text.Find(rest, sign) else {
+        panic("cases are cut short")
+    }
+    const part = text.Slice(rest, 0, at) else {
+        panic("cases are cut short")
+    }
+    const left = text.Slice(rest, at + 1, text.ByteLen(rest)) else {
+        panic("cases are cut short")
+    }
+    rest = left
+    part
+}
+
+fn real(value String) f64 {
+    const out = parse.F64(value) else {
+        panic("not a number: " + value)
+    }
+    out
+}
+
+fn circular(name String, x f64) f64 {
+    if name == "sin" return Sin(x)
+    if name == "cos" return Cos(x)
+    if name == "tan" return Tan(x)
+    if name == "asin" return Asin(x)
+    if name == "acos" return Acos(x)
+    if name == "atan" return Atan(x)
+    hyperbolic(name, x)
+}
+
+fn hyperbolic(name String, x f64) f64 {
+    if name == "sinh" return Sinh(x)
+    if name == "cosh" return Cosh(x)
+    if name == "tanh" return Tanh(x)
+    if name == "asinh" return Asinh(x)
+    if name == "acosh" return Acosh(x)
+    if name == "atanh" return Atanh(x)
+    powers(name, x)
+}
+
+fn powers(name String, x f64) f64 {
+    if name == "exp2" return Exp2(x)
+    if name == "expless1" return ExpLess1(x)
+    if name == "log2" return Log2(x)
+    if name == "log10" return Log10(x)
+    if name == "log1plus" return Log1Plus(x)
+    if name == "cbrt" return Cbrt(x)
+    statistic(name, x)
+}
+
+fn statistic(name String, x f64) f64 {
+    if name == "gamma" return Gamma(x)
+    if name == "loggamma" return LogGamma(x)
+    if name == "erf" return Erf(x)
+    if name == "erfc" return Erfc(x)
+    panic("unknown function " + name)
+}
+
+fn double(name String, x f64, y f64) f64 {
+    if name == "atan2" return Atan2(x, y)
+    if name == "pow" return Pow(x, y)
+    if name == "hypot" return Hypot(x, y)
+    Rest(x, y)
+}
+
+fn isDouble(name String) bool {
+    name == "atan2" || name == "pow" || name == "hypot" || name == "rest"
+}
+
+fn distance(left f64, right f64) f64 {
+    if left > right return left - right
+    right - left
+}
+
+test "functions give what their series give" {
+    const file = fs.ReadTextSync("testdata/values.txt", 1048576) else {
+        panic("cannot read the cases")
+    }
+    var rest = text.Copy(file)
+    var seen = 0
+    while rest != "" {
+        var line = cut(&rest, "\n")
+        const name = cut(&line, " ")
+        const x = real(cut(&line, " "))
+        var got = 0.0
+        if isDouble(name) {
+            got = double(name, x, real(cut(&line, " ")))
+        } else {
+            got = circular(name, x)
+        }
+        const want = real(line)
+        // Four units in the last place. The logarithm of the gamma function
+        // is that near only where it is not small.
+        var room = distance(want, 0.0) * 0.0000000000000009
+        if name == "loggamma" && room < 0.000000000000002 {
+            room = 0.000000000000002
+        }
+        if distance(got, want) > room {
+            panic(name + " gave " + format.F64(got) + " not " + line)
+        }
+        seen += 1
+    }
+    expect(seen == 1560)
+}
+
+fn isNaN(value f64) bool {
+    value != value
+}
+
+test "edges are those of the standard" {
+    const none = 0.0
+    const large = 1.0 / none
+    expect(Sin(0.0) == 0.0 && Cos(0.0) == 1.0 && isNaN(Sin(large)))
+    expect(isNaN(Asin(1.1)) && isNaN(Acosh(0.9)) && isNaN(Log2(-1.0)))
+    expect(Log10(0.0) == -large && Atanh(1.0) == large && Exp2(2000.0) == large)
+    expect(Pow(2.0, 10.0) == 1024.0 && Pow(0.0, 0.0) == 1.0)
+    expect(isNaN(Pow(-8.0, 0.5)) && Pow(-2.0, 3.0) == -8.0)
+    expect(Cbrt(-27.0) == -3.0 && Gamma(6.0) == 120.0)
+    expect(Atan2(0.0, -1.0) == Pi() && Atan2(-1.0, 0.0) == -Pi() / 2.0)
+    expect(Hypot(3.0, 4.0) == 5.0 && Hypot(3e200, 4e200) < 5.1e200)
+    expect(Rest(-7.5, 2.0) == -1.5 && isNaN(Rest(1.0, 0.0)))
+    expect(Next(1.0, 2.0) == 1.0000000000000002 && Next(1.0, 1.0) == 1.0)
+    expect(Degrees(Pi()) == 180.0 && Radians(180.0) == Pi())
+    expect(Tau() == Pi() * 2.0 && distance(E(), 2.718281828) < 0.000000001)
+    var root = -100.0
+    while root <= 100.0 {
+        expect(Cbrt(root * root * root) == root)
+        root += 1.0
+    }
+    expect(Cbrt(large) == large && isNaN(Cbrt(none / none)))
+    // One rounding keeps what two would lose.
+    const less = 1.0 - 0.00000000023283064365386963
+    const more = 1.0 + 0.00000000023283064365386963
+    expect(MulAdd(less, more, -1.0) == -0.00000000000000000005421010862427522)
+}

@@ -1,0 +1,213 @@
+package math
+
+extern c fn sinNative(value f64) f64 as math_sin
+extern c fn cosNative(value f64) f64 as math_cos
+extern c fn tanNative(value f64) f64 as math_tan
+extern c fn asinNative(value f64) f64 as math_asin
+extern c fn acosNative(value f64) f64 as math_acos
+extern c fn atanNative(value f64) f64 as math_atan
+extern c fn sinhNative(value f64) f64 as math_sinh
+extern c fn coshNative(value f64) f64 as math_cosh
+extern c fn tanhNative(value f64) f64 as math_tanh
+extern c fn asinhNative(value f64) f64 as math_asinh
+extern c fn acoshNative(value f64) f64 as math_acosh
+extern c fn atanhNative(value f64) f64 as math_atanh
+extern c fn exp2Native(value f64) f64 as math_exp2
+extern c fn expLess1Native(value f64) f64 as math_exp_less_1
+extern c fn log2Native(value f64) f64 as math_log2
+extern c fn log10Native(value f64) f64 as math_log10
+extern c fn log1PlusNative(value f64) f64 as math_log_1_plus
+extern c fn cbrtNative(value f64) f64 as math_cbrt
+extern c fn gammaNative(value f64) f64 as math_gamma
+extern c fn logGammaNative(value f64) f64 as math_log_gamma
+extern c fn erfNative(value f64) f64 as math_erf
+extern c fn erfcNative(value f64) f64 as math_erfc
+extern c fn atan2Native(y f64, x f64) f64 as math_atan2
+extern c fn powNative(base f64, power f64) f64 as math_pow
+extern c fn hypotNative(left f64, right f64) f64 as math_hypot
+extern c fn restNative(value f64, by f64) f64 as math_rest
+extern c fn nextNative(value f64, towards f64) f64 as math_next
+extern c fn mulAddNative(
+    left f64,
+    right f64,
+    add f64
+) f64 as math_mul_add
+
+// Returns the ratio of a circle's circumference to its diameter.
+fn Pi() f64 {
+    3.141592653589793
+}
+
+// Returns a whole turn in radians, twice `Pi`.
+fn Tau() f64 {
+    6.283185307179586
+}
+
+// Returns the base of the natural logarithm.
+fn E() f64 {
+    2.718281828459045
+}
+
+// Turns degrees into radians.
+fn Radians(degrees f64) f64 {
+    degrees * (Pi() / 180.0)
+}
+
+// Turns radians into degrees.
+fn Degrees(radians f64) f64 {
+    radians * (180.0 / Pi())
+}
+
+// Returns the sine of an angle in radians.
+fn Sin(value f64) f64 {
+    sinNative(value)
+}
+
+// Returns the cosine of an angle in radians.
+fn Cos(value f64) f64 {
+    cosNative(value)
+}
+
+// Returns the tangent of an angle in radians.
+fn Tan(value f64) f64 {
+    tanNative(value)
+}
+
+// Returns the angle with this sine, from minus to plus a quarter turn. Not a
+// number outside -1 to 1.
+fn Asin(value f64) f64 {
+    asinNative(value)
+}
+
+// Returns the angle with this cosine, from 0 to half a turn. Not a number
+// outside -1 to 1.
+fn Acos(value f64) f64 {
+    acosNative(value)
+}
+
+// Returns the angle with this tangent, from minus to plus a quarter turn.
+fn Atan(value f64) f64 {
+    atanNative(value)
+}
+
+// Returns the hyperbolic sine.
+fn Sinh(value f64) f64 {
+    sinhNative(value)
+}
+
+// Returns the hyperbolic cosine.
+fn Cosh(value f64) f64 {
+    coshNative(value)
+}
+
+// Returns the hyperbolic tangent.
+fn Tanh(value f64) f64 {
+    tanhNative(value)
+}
+
+// Returns the number with this hyperbolic sine.
+fn Asinh(value f64) f64 {
+    asinhNative(value)
+}
+
+// Returns the number with this hyperbolic cosine. Not a number below 1.
+fn Acosh(value f64) f64 {
+    acoshNative(value)
+}
+
+// Returns the number with this hyperbolic tangent. Infinite for -1 and 1, and
+// not a number beyond them.
+fn Atanh(value f64) f64 {
+    atanhNative(value)
+}
+
+// Returns 2 raised to a power.
+fn Exp2(value f64) f64 {
+    exp2Native(value)
+}
+
+// Returns e raised to a power, less 1. It stays exact for powers near 0, where
+// the subtraction would lose the digits.
+fn ExpLess1(value f64) f64 {
+    expLess1Native(value)
+}
+
+// Returns the logarithm to base 2: negative infinity for 0, and not a number
+// below 0.
+fn Log2(value f64) f64 {
+    log2Native(value)
+}
+
+// Returns the logarithm to base 10: negative infinity for 0, and not a number
+// below 0.
+fn Log10(value f64) f64 {
+    log10Native(value)
+}
+
+// Returns the natural logarithm of 1 plus a number. It stays exact for numbers
+// near 0, where the sum would lose the digits.
+fn Log1Plus(value f64) f64 {
+    log1PlusNative(value)
+}
+
+// Returns the cube root, which numbers below 0 have too.
+fn Cbrt(value f64) f64 {
+    cbrtNative(value)
+}
+
+// Returns the gamma function, which gives the factorial of the number below a
+// whole one.
+fn Gamma(value f64) f64 {
+    gammaNative(value)
+}
+
+// Returns the natural logarithm of the gamma function without its sign, which
+// stays finite where the function itself is too large.
+fn LogGamma(value f64) f64 {
+    logGammaNative(value)
+}
+
+// Returns the error function, the share of a normal distribution within a
+// distance.
+fn Erf(value f64) f64 {
+    erfNative(value)
+}
+
+// Returns 1 less the error function. It stays exact for large numbers, where
+// the subtraction would give 0.
+fn Erfc(value f64) f64 {
+    erfcNative(value)
+}
+
+// Returns the angle of the point with these coordinates, from minus to plus
+// half a turn. The height comes first.
+fn Atan2(y f64, x f64) f64 {
+    atan2Native(y, x)
+}
+
+// Returns a number raised to a power. Not a number when the base is below 0 and
+// the power is not whole.
+fn Pow(base f64, power f64) f64 {
+    powNative(base, power)
+}
+
+// Returns the length of the diagonal, without an overflow on the way.
+fn Hypot(left f64, right f64) f64 {
+    hypotNative(left, right)
+}
+
+// Returns the rest of a division whose quotient is rounded towards zero. The
+// rest is exact and has the sign of the first number.
+fn Rest(value f64, by f64) f64 {
+    restNative(value, by)
+}
+
+// Returns the next number that binary64 has towards another one.
+fn Next(value f64, towards f64) f64 {
+    nextNative(value, towards)
+}
+
+// Multiplies and adds, and rounds only once.
+fn MulAdd(left f64, right f64, add f64) f64 {
+    mulAddNative(left, right, add)
+}
